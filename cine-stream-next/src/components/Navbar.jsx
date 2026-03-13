@@ -11,19 +11,30 @@ function NavbarContent() {
   const searchParams = useSearchParams();
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
 
+  // Sync state if URL changes externally (like clicking "Back to Popular")
+  useEffect(() => {
+    const currentQ = searchParams.get('q') || '';
+    if (searchQuery !== currentQ) {
+      setSearchQuery(currentQ);
+    }
+  }, [searchParams]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Debounce the search: push to URL after 500ms of no typing
   useEffect(() => {
     const timer = setTimeout(() => {
-      const params = new URLSearchParams(searchParams.toString());
-      if (searchQuery) {
-        params.set('q', searchQuery);
-      } else {
-        params.delete('q');
+      const currentQ = searchParams.get('q') || '';
+      if (searchQuery !== currentQ) {
+        const params = new URLSearchParams(searchParams.toString());
+        if (searchQuery) {
+          params.set('q', searchQuery);
+        } else {
+          params.delete('q');
+        }
+        router.push(`/?${params.toString()}`);
       }
-      router.push(`/?${params.toString()}`);
     }, 500);
     return () => clearTimeout(timer);
-  }, [searchQuery]);
+  }, [searchQuery, searchParams, router]);
 
   return (
     <nav className="sticky top-0 z-50 bg-black/80 backdrop-blur-lg border-b border-white/10 p-4 w-full">
